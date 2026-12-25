@@ -3,6 +3,8 @@
 @plugin '@tailwindcss/typography';
 @plugin '@tailwindcss/forms';
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @theme {
 	--font-sans:
 		Inter Variable, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -11,6 +13,7 @@
 		DM Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
 		'Courier New', monospace;
 
+	--color-page: #ffffff;
 	--color-primary-dark: #1b1b1b;
 	--color-nasa-blue: #0000ee;
 	--color-nasa-red: #f64137;
@@ -37,6 +40,38 @@
 	::backdrop,
 	::file-selector-button {
 		border-color: var(--color-gray-200, currentcolor);
+	}
+}
+
+/*
+  Dark mode swaps the colours the components already use, so `text-primary-dark` is the main text
+  colour in both themes even though it is light here. The low neutrals are surfaces, the high ones
+  are text.
+*/
+@layer base {
+	html {
+		background-color: var(--color-page);
+	}
+
+	[data-theme='dark'] {
+		color-scheme: dark;
+
+		--color-page: #080b14;
+		--color-primary-dark: #eceef4;
+
+		--color-neutral-50: #131826;
+		--color-neutral-100: #1c2234;
+		--color-neutral-200: #293046;
+		--color-neutral-300: #3d4560;
+		--color-neutral-500: #8d94a8;
+		--color-neutral-600: #a6adbf;
+		--color-neutral-800: #d3d7e2;
+		--color-neutral-900: #f3f4f8;
+
+		--color-gray-50: #131826;
+		--color-gray-200: #293046;
+
+		--color-indigo-50: #262d57;
 	}
 }
 

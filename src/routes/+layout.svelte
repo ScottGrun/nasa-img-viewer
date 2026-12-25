@@ -4,8 +4,13 @@
 	import { navigating, page } from '$app/state';
 	import Logo from '#lib/assets/icons/Logo.svelte';
 	import Search from '#lib/assets/icons/Search.svelte';
+	import StarField from '#lib/components/StarField.svelte';
 	import TextInput from '#lib/components/TextInput/TextInput.svelte';
+	import ThemeToggle from '#lib/components/ThemeToggle.svelte';
+	import { theme } from '#lib/theme.svelte.js';
 	let { children } = $props();
+
+	$effect(() => theme.init());
 
 	// Only show the bar once a navigation has been pending for a moment, so fast ones don't flash.
 	const SHOW_AFTER_MS = 100;
@@ -23,6 +28,10 @@
 {#snippet searchIcon()}
 	<Search />
 {/snippet}
+
+{#if theme.isDark}
+	<StarField />
+{/if}
 
 {#if showProgress}
 	<div
@@ -59,6 +68,7 @@
 					{/each}
 				{/if}
 			</form>
+			<ThemeToggle />
 		</nav>
 	</header>
 	{@render children()}

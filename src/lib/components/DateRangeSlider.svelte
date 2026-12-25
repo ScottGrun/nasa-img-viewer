@@ -199,7 +199,7 @@
 		background: radial-gradient(
 			circle,
 			var(--color-nasa-red) 0 6px,
-			#fff 6px 8px,
+			var(--color-page) 6px 8px,
 			var(--color-primary-dark) 8px 10px,
 			transparent 10.5px
 		);
@@ -208,7 +208,7 @@
 		background: radial-gradient(
 			circle,
 			var(--color-nasa-red) 0 6px,
-			#fff 6px 8px,
+			var(--color-page) 6px 8px,
 			var(--color-primary-dark) 8px 10px,
 			transparent 10.5px
 		);
