@@ -1,8 +1,8 @@
 import { error } from '@sveltejs/kit';
-import { ASSET_TTL, METADATA_TTL, NasaError, nasaJson } from '#lib/server/nasa.js';
-import { normalizeHref, type GalleryImage } from '#lib/images.js';
+import { ASSET_TTL, METADATA_TTL, SEARCH_TTL, NasaError, nasaJson } from '#lib/server/nasa.js';
+import { normalizeHref, previewAspectRatio, type GalleryImage } from '#lib/images.js';
 import { fetchSearchPage } from '#lib/server/search.js';
-import type { AssetManifestResponse, MetadataResponse } from '#lib/types.js';
+import type { AssetManifestResponse, MetadataResponse, SearchResponse } from '#lib/types.js';
 import type { PageServerLoad } from './$types';
 
 const MAX_KEYWORDS = 20;
@@ -36,14 +36,30 @@ async function loadRelated(
 	}
 }
 
+const ASPECT_TIMEOUT_MS = 2_000;
+
+/** Never rejects, and gives up early: the page can fall back to the metadata's size. */
+async function loadAspectRatio(id: string, fetcher: typeof fetch): Promise<number | undefined> {
+	const lookup = nasaJson<SearchResponse>(`https://images-api.nasa.gov/search?nasa_id=${id}`, {
+		ttlSeconds: SEARCH_TTL,
+		fetch: fetcher
+	}).then(
+		(data) => previewAspectRatio(data.collection?.items?.[0]),
+		() => undefined
+	);
+	const timeout = new Promise<undefined>((done) => setTimeout(done, ASPECT_TIMEOUT_MS, undefined));
+	return Promise.race([lookup, timeout]);
+}
+
 export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
 	const id = encodeURIComponent(params.nasaId);
 	const options = { fetch };
 
 	let asset: AssetManifestResponse;
 	let metadata: MetadataResponse;
+	let aspectRatio: number | undefined;
 	try {
-		[asset, metadata] = await Promise.all([
+		[asset, metadata, aspectRatio] = await Promise.all([
 			nasaJson<AssetManifestResponse>(`https://images-api.nasa.gov/asset/${id}`, {
 				...options,
 				ttlSeconds: ASSET_TTL
@@ -51,7 +67,8 @@ export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
 			nasaJson<MetadataResponse>(`https://images-assets.nasa.gov/image/${id}/metadata.json`, {
 				...options,
 				ttlSeconds: METADATA_TTL
-			})
+			}),
+			loadAspectRatio(id, fetch)
 		]);
 	} catch (e) {
 		if (e instanceof NasaError) {
@@ -86,6 +103,7 @@ export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
 			'EXIF:DateTimeOriginal': metadata['EXIF:DateTimeOriginal'],
 			'Composite:DateTimeOriginal': metadata['Composite:DateTimeOriginal']
 		} satisfies MetadataResponse,
+		aspectRatio,
 		related
 	};
 };

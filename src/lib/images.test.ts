@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeHref, pickBySize, pickPreviewSources, toGalleryImage } from './images.js';
+import {
+	normalizeHref,
+	pickBySize,
+	pickPreviewSources,
+	previewAspectRatio,
+	toGalleryImage
+} from './images.js';
 import type { Link, SearchResultItem } from './types.js';
 
 const base = 'https://images-assets.nasa.gov/image/ID';
@@ -22,6 +28,22 @@ const item = (links: Link[], id = 'ID'): SearchResultItem => ({
 	],
 	href: '',
 	links
+});
+
+describe('previewAspectRatio', () => {
+	it('uses the largest rendition that has a size', () => {
+		const links = [
+			link('small', { width: 100, height: 100 }),
+			link('medium', { width: 602, height: 1280 }),
+			link('large')
+		];
+		expect(previewAspectRatio(item(links))).toBe(602 / 1280);
+	});
+
+	it('is undefined when no size is known', () => {
+		expect(previewAspectRatio(undefined)).toBeUndefined();
+		expect(previewAspectRatio(item([link('medium', { width: 0, height: 10 })]))).toBeUndefined();
+	});
 });
 
 describe('toGalleryImage', () => {

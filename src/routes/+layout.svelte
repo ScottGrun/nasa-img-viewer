@@ -43,7 +43,7 @@
 {/if}
 
 <div class="mx-auto min-h-screen max-w-[1440px] px-4 xl:p-0" data-sveltekit-preload-data="hover">
-	<header class="pt-7 pb-4">
+	<header class="h-(--header-height) pt-7 pb-4">
 		<nav class="gap flex w-full items-center gap-4">
 			<a href={resolve('/')}>
 				<span class="sr-only">Home</span>

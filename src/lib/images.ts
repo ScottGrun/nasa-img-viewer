@@ -62,6 +62,21 @@ const truncate = (text: string) =>
 const positive = (value: unknown) =>
 	typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : undefined;
 
+/**
+ * Exact shape of the detail page image. Search results list the size of every rendition, while the
+ * metadata often has no size, or that of an uncropped original.
+ */
+export const previewAspectRatio = (item?: SearchResultItem): number | undefined => {
+	const links = (item?.links ?? []).filter((link) => typeof link?.href === 'string');
+	for (const size of ['large', 'medium', 'small', 'thumb', 'orig'] satisfies ImageSize[]) {
+		const link = links.find(({ href }) => sizeOf(href) === size);
+		const width = positive(link?.width);
+		const height = positive(link?.height);
+		if (width && height) return width / height;
+	}
+	return undefined;
+};
+
 /** Converts a NASA search item into a lightweight gallery image, or undefined if none is usable. */
 export const toGalleryImage = (item: SearchResultItem): GalleryImage | undefined => {
 	const data = item.data?.[0];

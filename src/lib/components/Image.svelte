@@ -8,9 +8,11 @@
 		class?: string;
 		images?: AssetManifestItem[];
 		aspectRatio?: number;
+		/** Keep `aspectRatio` even if the loaded image turns out different, so nothing moves. */
+		fixedRatio?: boolean;
 	}
 
-	const { class: className, images, aspectRatio, ...rest }: Props = $props();
+	const { class: className, images, aspectRatio, fixedRatio, ...rest }: Props = $props();
 	// Derived from the prop, but overwritten with the measured ratio once the image loads
 	let naturalAspectRatio = $derived(aspectRatio ?? 16 / 9);
 	let imageElement: HTMLImageElement | undefined = $state(undefined);
@@ -18,7 +20,7 @@
 
 	const onLoad = () => {
 		if (imageElement) {
-			naturalAspectRatio = imageElement.naturalWidth / imageElement.naturalHeight;
+			if (!fixedRatio) naturalAspectRatio = imageElement.naturalWidth / imageElement.naturalHeight;
 			imageLoaded = true;
 		}
 	};
